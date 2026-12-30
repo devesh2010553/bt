@@ -69,16 +69,54 @@ const pushCustomer = async (phone, t, b, d = {}) => { if (!phone) return; sendPu
 // ── Firebase Admin — ONLY for Google Sign-In token verification (free) ──
 const admin = require('firebase-admin');
 let firebaseReady = false;
+let firebaseProjectId;
 try {
   const sa = process.env.FIREBASE_SERVICE_ACCOUNT ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT) : null;
   if (sa) {
     admin.initializeApp({ credential: admin.credential.cert(sa) });
+    firebaseProjectId = sa.project_id || sa.projectId;
     firebaseReady = true;
     console.log('✅ Firebase Admin ready (Google Sign-In)');
   } else {
     console.log('⚠ FIREBASE_SERVICE_ACCOUNT not set — customer login (Google + Email Link) disabled');
   }
 } catch(e) { console.log('❌ Firebase init error:', e.message); }
+
+// Only the public Web SDK fields may leave this process.
+let webKeyLookup;
+let lookupExpires = 0;
+async function firebaseWebKey(projectId) {
+  const key = (process.env.FIREBASE_API_KEY || process.env.FIREBASE_WEB_API_KEY || '').trim();
+  if (/^AIza[\w-]{35}$/.test(key)) return key;
+  if (!webKeyLookup || Date.now() >= lookupExpires) {
+    lookupExpires = Date.now() + 60000;
+    webKeyLookup = fetch('https://' + projectId + '.firebaseapp.com/__/firebase/init.json', {
+      signal: AbortSignal.timeout(4500), redirect: 'error'
+    }).then(async response => {
+      if (!response.ok) return null;
+      const config = await response.json();
+      if (config.projectId !== projectId || !/^AIza[\w-]{35}$/.test(config.apiKey)) return null;
+      lookupExpires = Date.now() + 3600000;
+      return config.apiKey;
+    }).catch(() => null);
+  }
+  return webKeyLookup;
+}
+
+app.get('/api/auth/web-config', async (_, res) => {
+  res.set('Cache-Control', 'no-store');
+  const projectId = firebaseProjectId;
+  if (!firebaseReady || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId || '')) {
+    return res.status(503).json({ error: 'Login is temporarily unavailable.' });
+  }
+  const apiKey = await firebaseWebKey(projectId);
+  if (!apiKey) {
+    console.warn('Firebase web configuration unavailable. Set FIREBASE_API_KEY for the Firebase Admin project.');
+    return res.status(503).json({ error: 'Login is temporarily unavailable.' });
+  }
+  const authDomain = process.env.FIREBASE_AUTH_DOMAIN?.trim() || projectId + '.firebaseapp.com';
+  res.json({ apiKey, authDomain, projectId });
+});
 
 // ── Email — OPTIONAL, best-effort, via Brevo's HTTPS API (NOT SMTP) for admin/partner
 // notification emails only. Customer login (Google + Email Link) is 100% Firebase — this

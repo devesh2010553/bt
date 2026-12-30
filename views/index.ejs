@@ -14,32 +14,34 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import { getAuth, signInWithEmailLink, sendSignInLinkToEmail, isSignInWithEmailLink, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-  // Firebase config — set these values from your Firebase Console
-  const firebaseConfig = {
-    apiKey:            window._fbApiKey     || "YOUR_FIREBASE_API_KEY",
-    authDomain:        window._fbAuthDomain || "YOUR_PROJECT.firebaseapp.com",
-    projectId:         window._fbProjectId  || "YOUR_PROJECT_ID"
-  };
-  const app  = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const googleProvider = new GoogleAuthProvider();
-  // Expose to global scope so non-module scripts can use
-  window._fbAuth           = auth;
-  window._fbGoogle         = googleProvider;
-  window._fbSignInPopup    = (p) => signInWithPopup(auth, p);
-  window._fbOnAuthState    = (cb) => onAuthStateChanged(auth, cb);
-  window._fbGetIdToken     = () => auth.currentUser ? auth.currentUser.getIdToken() : null;
-  // Email-link ("magic link") sign-in — sent and verified entirely by Firebase, zero SMTP/OTP needed
-  window._fbSendSignInLink = (email, url) => sendSignInLinkToEmail(auth, email, { url, handleCodeInApp: true });
-  window._fbIsSignInLink   = (url) => isSignInWithEmailLink(auth, url);
-  window._fbSignInWithLink = (email, url) => signInWithEmailLink(auth, email, url);
-  // This module script is DEFERRED by the browser and finishes loading AFTER the rest of the
-  // page's classic <script> tags have already run. Anything below that depends on window._fb*
-  // must wait for this event instead of assuming Firebase is ready — otherwise (this was the
-  // actual bug) the email-link-login check below runs too early, silently finds window._fb*
-  // undefined, and just looks like a dead redirect back to the homepage.
-  window._fbReady = true;
-  window.dispatchEvent(new Event('firebaseReady'));
+  async function configureLogin() {
+    const response = await fetch('/api/auth/web-config', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Firebase web configuration unavailable');
+    const firebaseConfig = await response.json();
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    // Expose to global scope so non-module scripts can use
+    window._fbAuth           = auth;
+    window._fbGoogle         = googleProvider;
+    window._fbSignInPopup    = (p) => signInWithPopup(auth, p);
+    window._fbOnAuthState    = (cb) => onAuthStateChanged(auth, cb);
+    window._fbGetIdToken     = () => auth.currentUser ? auth.currentUser.getIdToken() : null;
+    // Email-link ("magic link") sign-in — sent and verified entirely by Firebase, zero SMTP/OTP needed
+    window._fbSendSignInLink = (email, url) => sendSignInLinkToEmail(auth, email, { url, handleCodeInApp: true });
+    window._fbIsSignInLink   = (url) => isSignInWithEmailLink(auth, url);
+    window._fbSignInWithLink = (email, url) => signInWithEmailLink(auth, email, url);
+    // This module script is DEFERRED by the browser and finishes loading AFTER the rest of the
+    // page's classic <script> tags have already run. Anything below that depends on window._fb*
+    // must wait for this event instead of assuming Firebase is ready — otherwise (this was the
+    // actual bug) the email-link-login check below runs too early, silently finds window._fb*
+    // undefined, and just looks like a dead redirect back to the homepage.
+    window._fbReady = true;
+    window.dispatchEvent(new Event('firebaseReady'));
+  }
+  configureLogin().catch(() => {
+    console.warn('Login unavailable. Check Firebase web configuration on the server.');
+  });
 </script>
 <meta name="google-site-verification" content="25vVIruxvnPxmS12tcZykCuX5MjQ3eVOnWd74_PNADg">
 <link rel="manifest" href="/manifest.json">
@@ -618,7 +620,7 @@ function logoutUser(){
 }
 function signInWithGoogle(){
   if(!window._fbSignInPopup||!window._fbGoogle){
-    _toast('Google login not configured. Use email OTP instead.','info');return;
+    _toast('Login is temporarily unavailable. Please try again shortly.','info');return;
   }
   var btn=document.getElementById('googleSignInBtn');
   btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Opening Google...';btn.disabled=true;
