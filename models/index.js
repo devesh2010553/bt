@@ -52,6 +52,8 @@ const bookingSchema = new mongoose.Schema({
 });
 
 const subscriptionSchema = new mongoose.Schema({
+  chatId: String,
+  verifiedAdmin: Boolean,
   endpoint: { type: String, unique: true },
   keys: { p256dh: String, auth: String },
   role: { type: String, enum: ['admin','customer'], default: 'customer' },

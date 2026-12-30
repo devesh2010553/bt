@@ -51,15 +51,19 @@ const uploadDocs  = multer({ storage: docStorage,  limits: { fileSize: 10e6 }, f
 const toDataUri = (file) => `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
 
 // ── Helpers ──────────────────────────────────────────────────
-const phoneHash = p => crypto.createHash('md5').update(p.trim()).digest('hex');
+// Only the browser holds the random bearer key. Never expose it in URLs or push payloads.
+function chatId(req) {
+  const key = req.get('X-Chat-Key') || '';
+  return /^[a-f0-9]{64}$/.test(key) ? crypto.createHash('sha256').update(key).digest('hex') : null;
+}
 const genOtp = () => Math.floor(100000 + Math.random() * 900000).toString();
 
 const sendPushTo = async (subs, title, body, data = {}) => {
   if (!subs?.length) return;
   const payload = JSON.stringify({ title, body, ...data });
-  await Promise.allSettled(subs.map(s => webpush.sendNotification(s, payload).catch(async e => { if (e.statusCode === 410) await PushSubscription.deleteOne({ endpoint: s.endpoint }); })));
+  await Promise.allSettled(subs.map(async s => webpush.sendNotification({endpoint:s.endpoint,keys:{auth:s.keys.auth,p256dh:s.keys.p256dh}}, payload).catch(async e => { if ([404,410].includes(e.statusCode)) await PushSubscription.deleteOne({ endpoint: s.endpoint }); })));
 };
-const pushAdmin    = async (t, b, d = {}) => sendPushTo(await PushSubscription.find({ role: 'admin' }), t, b, d);
+const pushAdmin    = async (t, b, d = {}) => sendPushTo(await PushSubscription.find({ role: 'admin', verifiedAdmin: true }), t, b, d);
 const pushCustomer = async (phone, t, b, d = {}) => { if (!phone) return; sendPushTo(await PushSubscription.find({ role: 'customer', phone: phone.trim() }), t, b, d); };
 
 // ── Firebase Admin — ONLY for Google Sign-In token verification (free) ──
@@ -182,8 +186,23 @@ app.get('/', async (req, res) => {
 app.get('/vapid-public-key', (_, res) => res.json({ publicKey: process.env.VAPID_PUBLIC_KEY || '' }));
 
 app.post('/subscribe', async (req, res) => {
-  const { endpoint, keys, role, phone } = req.body;
-  await PushSubscription.findOneAndUpdate({ endpoint }, { endpoint, keys, role: role || 'customer', phone: phone || '' }, { upsert: true, new: true });
+  const { endpoint, keys, role } = req.body;
+  const admin = role === 'admin';
+  if (admin && !req.session.admin) return res.sendStatus(403);
+  if (typeof endpoint !== 'string' || !/^https:\/\/([a-z0-9-]+\.)*(googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//i.test(endpoint)
+      || typeof keys?.auth !== 'string' || typeof keys?.p256dh !== 'string') return res.sendStatus(400);
+  // A single browser endpoint must not be used for both roles.
+  const filter = { endpoint };
+  if (!admin) filter.verifiedAdmin = { $ne: true };
+  const id = !admin && chatId(req);
+  const chat = id && await ChatMessage.findOne({ sessionId: id });
+  try {
+    await PushSubscription.findOneAndUpdate(filter, { endpoint, keys, role: admin ? 'admin' : 'customer',
+      verifiedAdmin: admin, chatId: chat ? id : '', phone: chat ? chat.customerPhone : '' }, { upsert: true });
+  } catch (err) {
+    if (err.code !== 11000 || admin) throw err;
+    return res.status(409).json({ error: 'This browser receives admin alerts.' });
+  }
   res.json({ success: true });
 });
 
@@ -429,22 +448,66 @@ app.post('/api/driver/reset-secret/verify', async (req, res) => {
 });
 
 // ── Chat ─────────────────────────────────────────────────────
-app.post('/api/chat/send', async (req, res) => {
-  const { customerName, customerPhone, message } = req.body;
-  if (!customerName || !customerPhone || !message) return res.status(400).json({ error: 'Missing fields' });
-  const sessionId = phoneHash(customerPhone);
-  const msg = await ChatMessage.create({ sessionId, customerName: customerName.trim(), customerPhone: customerPhone.trim(), message: message.trim(), fromCustomer: true, read: false });
-  await pushAdmin(`💬 ${customerName}`, message.substring(0, 100), { url: '/admin', isChat: true, sessionId });
-  res.json({ success: true, sessionId, _id: msg._id });
+const chatStarts = new Map();
+app.post('/api/chat/start', async (req, res) => {
+  const sessionId = chatId(req);
+  const { customerName, customerPhone } = req.body;
+  if (!sessionId || typeof customerName !== 'string' || typeof customerPhone !== 'string') return res.sendStatus(400);
+  const name = customerName.trim();
+  const phone = customerPhone.replace(/[\s()-]/g, '').replace(/^\+91(?=\d{10}$)/, '');
+  if (!name || name.length > 80 || /[<>\x00-\x1f]/.test(name) || !/^\+?\d{7,15}$/.test(phone))
+    return res.status(400).json({ error: 'Enter a valid name and phone number.' });
+  // A deterministic Mongo _id makes concurrent starts and lost-response retries idempotent.
+  const _id = sessionId.slice(0,24);
+  const existing = await ChatMessage.findOne({ _id, sessionId });
+  if (existing) return res.json({ success: true });
+  const now = Date.now();
+  for (const [number, bucket] of chatStarts) if (bucket.until <= now) chatStarts.delete(number);
+  const bucket = chatStarts.get(phone) || { ids: new Set(), until: now + 60000 };
+  if (!bucket.ids.has(sessionId) && (bucket.ids.size >= 3 || chatStarts.size >= 100))
+    return res.status(429).json({ error: 'Please wait a minute before starting another chat.' });
+  bucket.ids.add(sessionId);
+  chatStarts.set(phone, bucket);
+  let result;
+  try {
+    result = await ChatMessage.updateOne({ _id, sessionId }, { $setOnInsert: {
+      customerName: name, customerPhone: phone, message: 'Requested assistance',
+      fromCustomer: true, read: false, createdAt: new Date()
+    } }, { upsert: true });
+  } catch (err) {
+    if (err.code !== 11000) throw err;
+  }
+  if (result?.upsertedCount === 1) {
+    const safeName = name.replace(/&/g, '&amp;');
+    sendEmail(process.env.EMAIL_TO || process.env.EMAIL_FROM, 'New chat request — Brajwasi Travels',
+      '<p>' + safeName + ' (' + phone + ') requested clarification.</p><p>Open Live Chats in the admin dashboard to reply.</p>');
+  }
+  res.json({ success: true });
 });
-app.get('/api/chat/:phone/history', async (req, res) => {
-  const messages = await ChatMessage.find({ sessionId: phoneHash(req.params.phone) }).sort({ createdAt: 1 }).limit(200);
-  res.json({ messages });
+
+async function requireChat(req, res, next) {
+  const sessionId = chatId(req);
+  const chat = sessionId && await ChatMessage.findOne({ _id: sessionId.slice(0,24), sessionId });
+  if (!chat) return res.sendStatus(401);
+  req.chat = chat;
+  next();
+}
+app.post('/api/chat/send', requireChat, async (req, res) => {
+  const { sessionId, customerName, customerPhone } = req.chat;
+  const message = typeof req.body.message === 'string' && req.body.message.trim();
+  if (!message || message.length > 4000) return res.sendStatus(400);
+  const msg = await ChatMessage.create({ sessionId, customerName, customerPhone, message, fromCustomer: true, read: false });
+  pushAdmin('💬 ' + customerName, message.slice(0,100), { url: '/admin#chat-' + sessionId, isChat: true, sessionId }).catch(console.error);
+  res.json({ success: true, _id: msg._id });
 });
-app.get('/api/chat/:phone/updates', async (req, res) => {
-  const since = req.query.since ? new Date(req.query.since) : new Date(0);
-  const messages = await ChatMessage.find({ sessionId: phoneHash(req.params.phone), createdAt: { $gt: since } }).sort({ createdAt: 1 });
-  res.json({ messages });
+app.get('/api/chat/history', requireChat, async (req, res) => {
+  const messages = await ChatMessage.find({ sessionId: req.chat.sessionId }).sort({ createdAt: -1 }).limit(200);
+  res.set('Cache-Control','no-store').json({ messages: messages.reverse() });
+});
+app.get('/api/chat/updates', requireChat, async (req, res) => {
+  const since = new Date(req.query.since || 0);
+  const messages = await ChatMessage.find({ sessionId: req.chat.sessionId, createdAt: { $gt: since } }).sort({ createdAt: 1 });
+  res.set('Cache-Control','no-store').json({ messages });
 });
 
 // ── Testimonials ─────────────────────────────────────────────
@@ -664,11 +727,14 @@ app.get('/admin/chat/:sessionId/messages', adminAuth, async (req, res) => {
   res.json({ messages });
 });
 app.post('/admin/chat/:sessionId/reply', adminAuth, async (req, res) => {
-  if (!req.body.message) return res.status(400).json({ error: 'Message required' });
+  if (typeof req.body.message !== 'string' || !req.body.message.trim() || req.body.message.length > 4000) return res.status(400).json({ error: 'Message required' });
   const existing = await ChatMessage.findOne({ sessionId: req.params.sessionId });
   if (!existing) return res.status(404).json({ error: 'Session not found' });
   await ChatMessage.create({ sessionId: req.params.sessionId, customerName: existing.customerName, customerPhone: existing.customerPhone, message: req.body.message.trim(), fromCustomer: false, read: true });
-  await pushCustomer(existing.customerPhone, '💬 Brajwasi replied', req.body.message.substring(0, 100), { url: '/', isChat: true });
+  const sessionId = req.params.sessionId;
+  const recipients = await PushSubscription.find({ role: 'customer', chatId: sessionId });
+  sendPushTo(recipients, '💬 Brajwasi replied', req.body.message.slice(0,100),
+    { url: '/#chat', isChat: true, sessionId }).catch(console.error);
   res.json({ success: true });
 });
 app.delete('/admin/chat/:sessionId', adminAuth, async (req, res) => { await ChatMessage.deleteMany({ sessionId: req.params.sessionId }); res.json({ success: true }); });

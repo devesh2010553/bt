@@ -1,6 +1,6 @@
 // Service Worker – Brajwasi Tour & Travels
-const CACHE_NAME = 'brajwasi-v2';
-const ASSETS = ['/', '/css/main.css', '/js/main.js', '/images/favicon.png'];
+const CACHE_NAME = 'brajwasi-v3';
+const ASSETS = ['/css/main.css', '/images/favicon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS).catch(() => {})));
@@ -53,7 +53,7 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
       for (const c of list) {
-        if (c.url.includes(url) && 'focus' in c) return c.focus();
+        if (c.url === new URL(url, self.location.origin).href && 'focus' in c) return c.focus();
       }
       if (clients.openWindow) return clients.openWindow(url);
     })

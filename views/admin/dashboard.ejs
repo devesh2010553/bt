@@ -345,7 +345,7 @@ input:checked+.toggle-slider:before{transform:translateX(19px);background:var(--
             <% if(!chatSessions.length){ %>
             <div class="empty-state" style="padding:30px"><i class="fas fa-comment-slash"></i><p>No chats yet</p></div>
             <% } else { chatSessions.forEach(s => { %>
-            <div class="chat-list-item" onclick="loadAdminChat('<%= s._id %>','<%= s.customerName %>','<%= s.customerPhone %>')" id="chat-item-<%= s._id %>">
+            <div class="chat-list-item" data-name="<%= s.customerName %>" data-phone="<%= s.customerPhone %>" onclick="loadAdminChat('<%= s._id %>',this.dataset.name,this.dataset.phone)" id="chat-item-<%= s._id %>">
               <div class="chat-avatar"><%= s.customerName.charAt(0).toUpperCase() %></div>
               <div style="flex:1;min-width:0">
                 <div style="display:flex;justify-content:space-between;align-items:center">
@@ -389,52 +389,15 @@ input:checked+.toggle-slider:before{transform:translateX(19px);background:var(--
   </div>
 </main>
 
+<script defer src="/js/chat-push.js" data-role="admin"></script>
 <script>
-// PWA: register service worker for admin push
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').then(reg => {
-    console.log('Admin SW registered');
-  }).catch(() => {});
-}
-
-// Request push permission on load for admin
-async function initAdminPush() {
-  if (!('Notification' in window)) return;
-  if (Notification.permission === 'default') {
-    const p = await Notification.requestPermission();
-    if (p === 'granted') subscribeAdminPush();
-  } else if (Notification.permission === 'granted') {
-    subscribeAdminPush();
+window.addEventListener('load', () => {
+  const id = location.hash.slice(6);
+  if (location.hash.startsWith('#chat-') && /^[a-f0-9]{64}$/.test(id)) {
+    showTab('chat');
+    document.getElementById('chat-item-'+id)?.click();
   }
-}
-async function subscribeAdminPush() {
-  try {
-    const reg = await navigator.serviceWorker.ready;
-    const resp = await fetch('/vapid-public-key');
-    const { publicKey } = await resp.json();
-    if (!publicKey) return;
-    const sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(publicKey)
-    });
-    // role:'admin' ensures only admin devices get booking/chat notifications
-    const subData = JSON.parse(JSON.stringify(sub));
-    subData.role = 'admin';
-    subData.phone = '';
-    await fetch('/subscribe', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(subData) });
-    console.log('Admin push notifications enabled');
-  } catch(e) { console.log('Admin push error:', e); }
-}
-function urlBase64ToUint8Array(base64) {
-  const padding = '='.repeat((4 - base64.length % 4) % 4);
-  const b64 = (base64 + padding).replace(/-/g,'+').replace(/_/g,'/');
-  const raw = window.atob(b64);
-  const arr = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
-  return arr;
-}
-initAdminPush();
-
+});
 function showTab(name, el) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -493,12 +456,12 @@ async function loadAdminChat(sessionId, name, phone) {
       <div style="display:flex;align-items:center;gap:10px">
         <div style="width:38px;height:38px;background:linear-gradient(135deg,var(--gold-l),var(--gold-d));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0">${name.charAt(0).toUpperCase()}</div>
         <div>
-          <div style="font-weight:700;font-size:15px">${name}</div>
-          <div style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px"><span id="adminChatStatus" style="width:7px;height:7px;background:#4ade80;border-radius:50%;display:inline-block"></span>${phone}</div>
+          <div style="font-weight:700;font-size:15px">${escapeHtml(name)}</div>
+          <div style="font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px"><span id="adminChatStatus" style="width:7px;height:7px;background:#4ade80;border-radius:50%;display:inline-block"></span>${escapeHtml(phone)}</div>
         </div>
       </div>
       <div class="chat-actions">
-        <a href="https://wa.me/91${phone}" target="_blank" class="btn btn-green btn-sm"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        <a href="https://wa.me/91${encodeURIComponent(phone)}" target="_blank" class="btn btn-green btn-sm"><i class="fab fa-whatsapp"></i> WhatsApp</a>
         <button class="btn btn-danger btn-sm" onclick="clearChat('${sessionId}')"><i class="fas fa-trash"></i> Clear</button>
       </div>
     </div>
@@ -517,6 +480,7 @@ async function loadAdminChat(sessionId, name, phone) {
   try {
     const resp = await fetch('/admin/chat/' + sessionId + '/messages');
     const data = await resp.json();
+    if (activeChatSession !== sessionId) return;
     renderMsgs(data.messages, true);
     if (data.messages.length > 0) {
       lastAdminMsgTime = data.messages[data.messages.length - 1].createdAt;
@@ -549,7 +513,7 @@ function renderMsgs(messages, replace = false) {
     d.id = 'msg-' + m._id;
     d.className = 'chat-bubble ' + (m.fromCustomer ? 'customer' : 'admin');
     const t = new Date(m.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-    const sender = m.fromCustomer ? `<strong>${m.customerName}</strong>` : '👨‍💼 <strong>Admin</strong>';
+    const sender = m.fromCustomer ? `<strong>${escapeHtml(m.customerName)}</strong>` : '👨‍💼 <strong>Admin</strong>';
     d.innerHTML = `<div class="bubble-text">${escapeHtml(m.message)}</div><div class="bubble-time">${sender} · ${t}</div>`;
     c.appendChild(d);
     if (lastAdminMsgTime === null || new Date(m.createdAt) > new Date(lastAdminMsgTime)) {
@@ -560,15 +524,17 @@ function renderMsgs(messages, replace = false) {
 }
 
 function escapeHtml(text) {
-  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\x22/g,'&quot;');
 }
 
 async function pollAdminChat() {
-  if (!activeChatSession) return;
+  const sessionId = activeChatSession;
+  if (!sessionId) return;
   try {
     const since = lastAdminMsgTime || new Date(0).toISOString();
     const resp = await fetch(`/admin/chat/${activeChatSession}/updates?since=${encodeURIComponent(since)}`);
     const data = await resp.json();
+    if (activeChatSession !== sessionId) return;
     if (data.messages && data.messages.length > 0) {
       renderMsgs(data.messages, false);
       // Flash status dot
@@ -624,14 +590,14 @@ async function _pollGlobalChat() {
       const t = new Date(s.lastTime).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
       const badge = s.totalUnread > 0
         ? `<div style="min-width:20px;height:20px;background:#ef4444;color:#fff;border-radius:20px;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;flex-shrink:0">${s.totalUnread > 9 ? '9+' : s.totalUnread}</div>` : '';
-      return `<div class="chat-list-item ${isActive}" onclick="loadAdminChat('${s._id}','${escapeHtml(s.customerName)}','${s.customerPhone}')" id="chat-item-${s._id}">
+      return `<div class="chat-list-item ${isActive}" data-name="${escapeHtml(s.customerName)}" data-phone="${escapeHtml(s.customerPhone)}" onclick="loadAdminChat('${s._id}',this.dataset.name,this.dataset.phone)" id="chat-item-${s._id}">
         <div class="chat-avatar">${s.customerName.charAt(0).toUpperCase()}</div>
         <div style="flex:1;min-width:0">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span class="chat-list-name">${escapeHtml(s.customerName)}</span>
             <span class="chat-list-time">${t}</span>
           </div>
-          <div style="font-size:11px;color:var(--text-light);margin-top:1px">${s.customerPhone}</div>
+          <div style="font-size:11px;color:var(--text-light);margin-top:1px">${escapeHtml(s.customerPhone)}</div>
           <div class="chat-list-preview">${escapeHtml(s.lastMessage||'')}</div>
         </div>
         ${badge}
@@ -662,19 +628,22 @@ async function sendAdminReply(sessionId) {
   input.disabled = true;
 
   try {
-    await fetch('/admin/chat/' + sessionId + '/reply', {
+    const sent = await fetch('/admin/chat/' + sessionId + '/reply', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: msg })
     });
+    if (!sent.ok || sent.redirected) throw Error('Reply failed');
     // Immediately fetch updated messages
     const resp = await fetch('/admin/chat/' + sessionId + '/messages');
     const data = await resp.json();
+    if (activeChatSession !== sessionId) return;
     renderMsgs(data.messages, true);
     if (data.messages.length > 0) {
       lastAdminMsgTime = data.messages[data.messages.length - 1].createdAt;
     }
   } catch(e) {
+    input.value = msg;
     alert('Failed to send reply');
   } finally {
     input.disabled = false;

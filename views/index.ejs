@@ -93,13 +93,7 @@
 <body class="customer index">
 <%- include('travel-nav') %>
 
-<!-- Push bar -->
-<div id="notif-bar" class="notif-bar" style="display:none">
-  <span><i class="fas fa-bell"></i> Get booking updates on your phone</span>
-  <button onclick="requestPush()">Enable</button>
-  <button class="close-btn" onclick="document.getElementById('notif-bar').style.display='none'"><i class="fas fa-times"></i></button>
-</div>
-
+<script defer src="/js/chat-push.js" data-role="customer"></script>
 <header id="header" class="travel-bar">
   <strong><i class="fas fa-location-dot"></i> Agra, India</strong>
   <a href="tel:9411061000"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4q-2 0-1 5a19 19 0 0 0 13 13q5 1 5-1v-3l-5-3-2 2q-4-2-6-6l2-2Z"/></svg> Call now</a>
@@ -454,7 +448,7 @@
 <script>
 // ── STATE ─────────────────────────────────────────────────
 var _carData={},_bookingId=null,_payData=null;
-var _chatPhone=localStorage.getItem('bt_phone')||'';
+var _chatPhone=localStorage.bt_chat_active && localStorage.bt_chat_key ? localStorage.bt_phone : '';
 var _chatName=localStorage.getItem('bt_name')||'';
 var _lastMsgTs=null,_chatPoll=null,_bgPoll=null;
 var _bgLastTs=new Date().toISOString();
@@ -469,44 +463,26 @@ window.addEventListener('scroll',function(){
 var hb=document.getElementById('heroBg');
 if(hb) hb.classList.add('loaded');
 
-// ── SERVICE WORKER / PUSH ─────────────────────────────────
-if('serviceWorker'in navigator&&'PushManager'in window){
-  navigator.serviceWorker.register('/sw.js').then(function(){
-    if(Notification.permission==='default'){
-      setTimeout(function(){var nb=document.getElementById('notif-bar');if(nb)nb.style.display='flex';},5000);
+function chatFetch(path, options = {}) {
+  options.headers = {...options.headers, 'X-Chat-Key':localStorage.bt_chat_key};
+  return fetch('/api/chat/'+path, options).then(async response => {
+    if (response.status === 401) {
+      localStorage.removeItem('bt_chat_active');
+      localStorage.removeItem('bt_chat_key');
+      _chatPhone='';
+      _stopBgPoll();
+      document.getElementById('chatSetup').style.display='block';
+      document.getElementById('chatBody').style.display='none';
+      document.getElementById('chatMsgs').textContent='';
+      _lastMsgTs=null;
     }
-  }).catch(function(){});
-}
-function requestPush(){
-  var nb=document.getElementById('notif-bar');if(nb)nb.style.display='none';
-  Notification.requestPermission().then(function(p){
-    if(p!=='granted')return;
-    navigator.serviceWorker.ready.then(function(reg){
-      fetch('/vapid-public-key').then(function(r){return r.json();}).then(function(d){
-        if(!d.publicKey)return;
-        var pad='='.repeat((4-d.publicKey.length%4)%4);
-        var raw=atob((d.publicKey+pad).replace(/-/g,'+').replace(/_/g,'/'));
-        var key=Uint8Array.from(raw,function(c){return c.charCodeAt(0);});
-        reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}).then(function(sub){
-          var sd=JSON.parse(JSON.stringify(sub));
-          sd.role='customer';sd.phone=_chatPhone||'';
-          fetch('/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sd)});
-          _toast('Notifications enabled!','success');
-        });
-      });
-    });
+    if (!response.ok) throw Error((await response.json().catch(()=>({}))).error || 'Please start chat again.');
+    return response;
   });
 }
-function _resubPhone(phone){
-  if(!('serviceWorker'in navigator)||Notification.permission!=='granted')return;
-  navigator.serviceWorker.ready.then(function(reg){
-    reg.pushManager.getSubscription().then(function(sub){
-      if(!sub)return;
-      var sd=JSON.parse(JSON.stringify(sub));sd.role='customer';sd.phone=phone;
-      fetch('/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sd)});
-    });
-  });
-}
+window.addEventListener('load',function(){
+  if(location.hash==='#chat' && !_chatOpen) document.getElementById('chatBtn').click();
+});
 
 // ── MODALS ────────────────────────────────────────────────
 function showModal(id){var e=document.getElementById(id);if(e){e.style.display='flex';document.body.style.overflow='hidden';}}
@@ -792,17 +768,27 @@ function _showChatBody(){
   document.getElementById('chatBody').style.display='flex';
   _loadHistory();
 }
-function _startChat(){
+async function _startChat(){
   var n=document.getElementById('chatNameIn').value.trim();
   var p=document.getElementById('chatPhoneIn').value.trim();
   if(!n||!p){_toast('Enter your name and phone','error');return;}
-  _chatName=n;_chatPhone=p;
-  localStorage.setItem('bt_name',n);localStorage.setItem('bt_phone',p);
-  _resubPhone(p);_showChatBody();_stopBgPoll();
+  const button=document.getElementById('chatStartBtn');
+  if(button.disabled)return;
+  button.disabled=true;
+  try {
+    if(!localStorage.bt_chat_key) localStorage.bt_chat_key=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+    await chatFetch('start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName:n,customerPhone:p})});
+    _chatName=n;_chatPhone=p;
+    localStorage.bt_name=n;localStorage.bt_phone=p;localStorage.bt_chat_active='1';
+    window.syncChatPush?.();
+    _showChatBody();
+    if(_chatOpen)_stopBgPoll();else _startBgPoll();
+  } catch(err) { _toast(err.message,'error'); }
+  finally { button.disabled=false; }
 }
 function _loadHistory(){
   if(!_chatPhone)return;
-  fetch('/api/chat/'+encodeURIComponent(_chatPhone)+'/history')
+  chatFetch('history')
     .then(function(r){return r.json();})
     .then(function(d){
       var box=document.getElementById('chatMsgs');box.innerHTML='';
@@ -836,14 +822,14 @@ function _sendChat(){
   inp.value='';inp.focus();
   var tid='tmp-'+Date.now();
   _appendMsg({_id:tid,message:msg,fromCustomer:true,createdAt:new Date().toISOString()});
-  fetch('/api/chat/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerName:_chatName,customerPhone:_chatPhone,message:msg})})
+  chatFetch('send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})})
     .then(function(){_lastMsgTs=new Date().toISOString();var te=document.getElementById('cm-'+tid);if(te&&te.parentNode)te.parentNode.remove();_loadHistory();})
-    .catch(function(){});
+    .catch(function(err){document.getElementById('cm-'+tid)?.parentNode.remove();if(!inp.value)inp.value=msg;_toast(err.message,'error');});
 }
 function _pollChat(){
   if(!_chatPhone)return;
   var since=_lastMsgTs||new Date(0).toISOString();
-  fetch('/api/chat/'+encodeURIComponent(_chatPhone)+'/updates?since='+encodeURIComponent(since))
+  chatFetch('updates?since='+encodeURIComponent(since))
     .then(function(r){return r.json();})
     .then(function(d){
       if(d.messages&&d.messages.length){
@@ -856,7 +842,7 @@ function _pollChat(){
 }
 function _bgPollFn(){
   if(!_chatPhone||_chatOpen)return;
-  fetch('/api/chat/'+encodeURIComponent(_chatPhone)+'/updates?since='+encodeURIComponent(_bgLastTs))
+  chatFetch('updates?since='+encodeURIComponent(_bgLastTs))
     .then(function(r){return r.json();})
     .then(function(d){
       if(!d.messages||!d.messages.length)return;
