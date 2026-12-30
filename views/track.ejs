@@ -5,37 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Track Booking – Brajwasi Tour & Travels</title>
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<meta name="theme-color" content="#B8780A">
+<meta name="theme-color" content="#007966">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--gold:#B8780A;--gold-l:#D4920E;--gold-d:#8A5A06;--gold-bg:#FFF8EC;--bg:#fff;--bg2:#F8F5F0;--bg3:#F0EBE3;--border:#E8DDD0;--text:#1A1208;--muted:#7A6A55;--light:#A0917E;--green:#1A7A3A;--green-bg:#EAF7EE;--red:#C0392B;--red-bg:#FDEDEB;--blue:#1A5DAB;--blue-bg:#EEF4FF;}
+:root{--gold:#007966;--gold-l:#008370;--gold-d:#005D50;--gold-bg:#EFF9F6;--bg:#fff;--bg2:#F5F7F8;--bg3:#EDF1F2;--border:#DFE6E7;--text:#122322;--muted:#566766;--light:#687978;--green:#1A7A3A;--green-bg:#EAF7EE;--red:#C0392B;--red-bg:#FDEDEB;--blue:#1A5DAB;--blue-bg:#EEF4FF;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'DM Sans',sans-serif;background:var(--bg2);color:var(--text);min-height:100vh;}
-.header{background:var(--bg);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 12px rgba(184,120,10,.08);}
+.header{background:var(--bg);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 12px rgba(0,110,92,.08);}
 .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--gold-l),var(--gold-d));border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
 .logo-icon img{width:100%;height:100%;object-fit:cover;border-radius:9px;}
-.logo h1{font-family:'Playfair Display',serif;font-size:16px;color:var(--text);}
+.logo h1{font-family:'DM Sans',sans-serif;font-size:16px;color:var(--text);}
 .logo span{font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;}
 .back-btn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;padding:7px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg);transition:all .2s;}
 .back-btn:hover{color:var(--gold);border-color:var(--gold);}
 .page{max-width:720px;margin:0 auto;padding:28px 20px;}
-.search-card{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:0 2px 16px rgba(184,120,10,.08);margin-bottom:24px;}
-.search-card h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:6px;}
+.search-card{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:0 2px 16px rgba(0,110,92,.08);margin-bottom:24px;}
+.search-card h2{font-family:'DM Sans',sans-serif;font-size:24px;margin-bottom:6px;}
 .search-card p{color:var(--muted);font-size:14px;margin-bottom:20px;}
 .search-row{display:flex;gap:10px;flex-wrap:wrap;}
 .search-row input{flex:1;min-width:200px;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:11px 16px;border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;}
-.search-row input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,120,10,.1);}
+.search-row input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(0,110,92,.1);}
 .search-btn{padding:11px 24px;background:linear-gradient(135deg,var(--gold-l),var(--gold-d));color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;display:flex;align-items:center;gap:7px;}
 .search-btn:hover{opacity:.9;}
 .or-div{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--light);font-size:13px;}
 .or-div::before,.or-div::after{content:'';flex:1;height:1px;background:var(--border);}
-.result-card{background:var(--bg);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 2px 16px rgba(184,120,10,.08);display:none;}
-.result-header{padding:20px 24px;background:var(--gold-bg);border-bottom:1px solid rgba(184,120,10,.2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.result-card{background:var(--bg);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 2px 16px rgba(0,110,92,.08);display:none;}
+.result-header{padding:20px 24px;background:var(--gold-bg);border-bottom:1px solid rgba(0,110,92,.2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
 .booking-id-lbl{font-family:monospace;font-size:18px;font-weight:800;color:var(--gold-d);letter-spacing:1px;}
 .status-badge{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;}
-.st-pending{background:rgba(184,120,10,.12);color:var(--gold-d);border:1px solid rgba(184,120,10,.25);}
+.st-pending{background:rgba(0,110,92,.12);color:var(--gold-d);border:1px solid rgba(0,110,92,.25);}
 .st-confirmed{background:var(--green-bg);color:var(--green);border:1px solid rgba(26,122,58,.25);}
 .st-completed{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(26,93,171,.25);}
 .st-cancelled{background:var(--red-bg);color:var(--red);border:1px solid rgba(192,57,43,.2);}
@@ -55,14 +55,17 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg2);color:var(--text);mi
 .no-location i{font-size:28px;color:var(--border);display:block;margin-bottom:8px;}
 .confirmed-notice{background:var(--green-bg);border:1px solid rgba(26,122,58,.25);border-radius:12px;padding:16px 20px;margin:16px 24px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--green);font-weight:600;}
 .confirmed-notice i{font-size:20px;}
-.pending-notice{background:var(--gold-bg);border:1px solid rgba(184,120,10,.25);border-radius:12px;padding:16px 20px;margin:16px 24px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--gold-d);font-weight:600;}
+.pending-notice{background:var(--gold-bg);border:1px solid rgba(0,110,92,.25);border-radius:12px;padding:16px 20px;margin:16px 24px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--gold-d);font-weight:600;}
 .error-box{background:var(--red-bg);border:1px solid rgba(192,57,43,.2);border-radius:12px;padding:18px 20px;text-align:center;color:var(--red);font-size:14px;font-weight:600;display:none;margin-top:12px;}
 .refresh-btn{margin:12px 24px 20px;display:inline-flex;align-items:center;gap:7px;padding:9px 20px;background:var(--bg2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
 .refresh-btn:hover{color:var(--gold);border-color:var(--gold);}
 @media(max-width:600px){.info-grid{grid-template-columns:1fr;}.search-row{flex-direction:column;}}
 </style>
+<link rel="stylesheet" href="/css/travel.css">
+<script defer src="/js/travel.js"></script>
 </head>
-<body>
+<body class="customer track">
+<%- include('travel-nav') %>
 <div class="header">
   <div class="logo-icon"><img src="/images/favicon.png" alt="BT" onerror="this.style.display='none';this.parentNode.innerHTML='<i class=\'fas fa-car\' style=\'color:#fff\'></i>'"></div>
   <div class="logo"><h1>Brajwasi Tour & Travels</h1><span>Est. 2018 · Agra</span></div>
@@ -120,7 +123,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg2);color:var(--text);mi
 
     <!-- Cancellation policy -->
     <div id="cancelSection" style="padding:16px 24px;border-top:1px solid var(--border);background:var(--bg-2)">
-      <div id="cancelPolicyBox" style="background:var(--gold-bg);border:1px solid rgba(184,120,10,.2);border-radius:10px;padding:12px 16px;font-size:13px;margin-bottom:12px">
+      <div id="cancelPolicyBox" style="background:var(--gold-bg);border:1px solid rgba(0,110,92,.2);border-radius:10px;padding:12px 16px;font-size:13px;margin-bottom:12px">
         <div style="font-weight:700;color:var(--gold-d);margin-bottom:6px"><i class="fas fa-info-circle" style="margin-right:5px"></i>Cancellation Policy</div>
         <div id="cancelPolicyText" style="color:var(--muted);line-height:1.6"></div>
       </div>
@@ -210,7 +213,7 @@ function renderBooking(d) {
   if (d.advanceConfirmedByAdmin) {
     advEl.innerHTML = '<div class="adv-paid"><i class="fas fa-check-circle"></i> ₹500 Advance Confirmed by Admin – Booking Secured</div>';
   } else if (d.advancePaid) {
-    advEl.innerHTML = '<div style="background:#FFF8EC;border:1px solid rgba(184,120,10,.25);border-radius:10px;padding:10px 16px;color:#8A5A06;font-size:13px;font-weight:600"><i class="fas fa-clock" style="margin-right:6px"></i>₹500 Payment Claimed – Awaiting Admin Confirmation</div>';
+    advEl.innerHTML = '<div style="background:#EFF9F6;border:1px solid rgba(0,110,92,.25);border-radius:10px;padding:10px 16px;color:#005D50;font-size:13px;font-weight:600"><i class="fas fa-clock" style="margin-right:6px"></i>₹500 Payment Claimed – Awaiting Admin Confirmation</div>';
   } else {
     advEl.innerHTML = '<div class="adv-unpaid"><i class="fas fa-exclamation-circle"></i> ₹500 Advance Pending – Pay to confirm your booking</div>';
   }
@@ -224,7 +227,7 @@ function renderBooking(d) {
       map = L.map('trackMap').setView([d.driverLat, d.driverLng], 14);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
     } else { map.setView([d.driverLat, d.driverLng], 14); }
-    const icon = L.divIcon({ html: '<div style="background:#B8780A;color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:2px solid #fff">🚗</div>', iconSize: [36,36], iconAnchor: [18,18], className: '' });
+    const icon = L.divIcon({ html: '<div style="background:#007966;color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:2px solid #fff">🚗</div>', iconSize: [36,36], iconAnchor: [18,18], className: '' });
     if (!driverMarker) driverMarker = L.marker([d.driverLat, d.driverLng], { icon }).addTo(map);
     else driverMarker.setLatLng([d.driverLat, d.driverLng]);
     const lastSeen = d.driverLastSeen ? new Date(d.driverLastSeen).toLocaleTimeString('en-IN') : 'unknown';

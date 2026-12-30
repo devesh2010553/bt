@@ -9,25 +9,25 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#B8780A">
+<meta name="theme-color" content="#007966">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
-:root{--gold:#B8780A;--gold-l:#D4920E;--gold-d:#8A5A06;--gold-bg:#FFF8EC;--bg:#fff;--bg2:#F8F5F0;--border:#E8DDD0;--text:#1A1208;--muted:#7A6A55;--green:#1A7A3A;--green-bg:#EAF7EE;--red:#C0392B;--red-bg:#FDEDEB;}
+:root{--gold:#007966;--gold-l:#008370;--gold-d:#005D50;--gold-bg:#EFF9F6;--bg:#fff;--bg2:#F5F7F8;--border:#DFE6E7;--text:#122322;--muted:#566766;--green:#1A7A3A;--green-bg:#EAF7EE;--red:#C0392B;--red-bg:#FDEDEB;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'DM Sans',sans-serif;background:var(--bg2);color:var(--text);min-height:100vh;}
 .app{max-width:440px;margin:0 auto;padding:20px 16px;min-height:100vh;display:flex;flex-direction:column;gap:16px;}
-.logo-bar{display:flex;align-items:center;gap:10px;padding:14px 18px;background:linear-gradient(135deg,#B8780A,#8A5A06);border-radius:14px;color:#fff;}
+.logo-bar{display:flex;align-items:center;gap:10px;padding:14px 18px;background:linear-gradient(135deg,#007966,#005D50);border-radius:14px;color:#fff;}
 .logo-bar img{width:36px;height:36px;border-radius:8px;object-fit:cover;}
 .logo-bar h1{font-size:16px;font-weight:700;}
 .logo-bar span{font-size:11px;opacity:.8;}
-.card{background:var(--bg);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(184,120,10,.08);}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,110,92,.08);}
 .card-head{padding:14px 18px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;}
 .card-head i{color:var(--gold);}
 .card-body{padding:18px;}
 label{display:block;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
 input,select{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:all .2s;margin-bottom:12px;}
-input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,120,10,.1);}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(0,110,92,.1);}
 .btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;}
 .btn-gold{background:linear-gradient(135deg,var(--gold-l),var(--gold-d));color:#fff;}
 .btn-gold:hover{opacity:.9;}
@@ -51,8 +51,10 @@ input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,
 .link-btn{background:none;border:none;color:var(--gold);font-size:13px;font-weight:600;cursor:pointer;padding:0;font-family:'DM Sans',sans-serif;text-decoration:underline;}
 .divider{text-align:center;color:var(--muted);font-size:13px;margin:4px 0;}
 </style>
+<link rel="stylesheet" href="/css/travel.css">
+<script defer src="/js/travel.js"></script>
 </head>
-<body>
+<body class="standalone driver">
 <div class="app">
   <div class="logo-bar">
     <img src="/images/favicon.png" alt="BT" onerror="this.style.display='none'">

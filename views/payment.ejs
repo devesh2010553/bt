@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Bookings & Payments – Brajwasi Travels</title>
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<meta name="theme-color" content="#B8780A">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#007966">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--gold:#B8780A;--gold-l:#D4920E;--gold-d:#8A5A06;--gold-bg:#FFF8EC;--gold-bg2:#FEF3DC;--bg:#fff;--bg2:#F8F5F0;--bg3:#F0EBE3;--border:#E8DDD0;--text:#1A1208;--muted:#7A6A55;--light:#A0917E;--green:#1A7A3A;--green-bg:#EAF7EE;--red:#C0392B;--red-bg:#FDEDEB;--blue:#1A5DAB;--blue-bg:#EEF4FF;--r:12px;}
+:root{--gold:#007966;--gold-l:#008370;--gold-d:#005D50;--gold-bg:#EFF9F6;--gold-bg2:#DEF3EC;--bg:#fff;--bg2:#F5F7F8;--bg3:#EDF1F2;--border:#DFE6E7;--text:#122322;--muted:#566766;--light:#687978;--green:#1A7A3A;--green-bg:#EAF7EE;--red:#C0392B;--red-bg:#FDEDEB;--blue:#1A5DAB;--blue-bg:#EEF4FF;--r:12px;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'DM Sans',sans-serif;background:var(--bg2);color:var(--text);min-height:100vh;}
-.header{background:var(--bg);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(184,120,10,.07);}
+.header{background:var(--bg);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(0,110,92,.07);}
 .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--gold-l),var(--gold-d));border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
 .logo-icon img{width:100%;height:100%;object-fit:cover;border-radius:9px;}
-.logo-txt h1{font-family:'Playfair Display',serif;font-size:16px;color:var(--text);}
+.logo-txt h1{font-family:'DM Sans',sans-serif;font-size:16px;color:var(--text);}
 .logo-txt span{font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;}
 .back-btn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;padding:7px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg);transition:all .2s;}
 .back-btn:hover{color:var(--gold);border-color:var(--gold);}
 .page{max-width:680px;margin:0 auto;padding:28px 20px;}
-.card{background:var(--bg);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 2px 14px rgba(184,120,10,.08);margin-bottom:20px;}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 2px 14px rgba(0,110,92,.08);margin-bottom:20px;}
 .card-head{padding:16px 20px;border-bottom:1px solid var(--border);font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;background:var(--bg);}
 .card-head i{color:var(--gold);}
 .card-body{padding:18px 20px;}
@@ -45,7 +45,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg2);color:var(--text);mi
 .bill-table td:last-child{text-align:right;font-weight:600;}
 .bill-total-row td{font-size:16px;font-weight:800;color:var(--text);border-top:2px solid var(--border);padding-top:14px;}
 .bill-balance-row td{font-size:18px;font-weight:800;color:var(--green);padding-top:14px;}
-.bill-note{background:var(--gold-bg);border:1px solid rgba(184,120,10,.2);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6;}
+.bill-note{background:var(--gold-bg);border:1px solid rgba(0,110,92,.2);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6;}
 /* UPI buttons */
 .upi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
 .upi-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);cursor:pointer;font-size:11px;font-weight:700;color:var(--text);font-family:inherit;transition:all .2s;}
@@ -59,11 +59,11 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg2);color:var(--text);mi
 .loading{text-align:center;padding:24px;color:var(--light);font-size:14px;}
 /* OTP Login inline */
 .otp-form{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:20px;}
-.otp-form h3{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:4px;}
+.otp-form h3{font-family:'DM Sans',sans-serif;font-size:18px;margin-bottom:4px;}
 .otp-form p{font-size:13px;color:var(--muted);margin-bottom:16px;}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 input.fi{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:10px 13px;border-radius:8px;font-size:13px;font-family:inherit;outline:none;}
-input.fi:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,120,10,.1);}
+input.fi:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(0,110,92,.1);}
 .btn-gold{padding:12px 20px;background:linear-gradient(135deg,var(--gold-l),var(--gold-d));color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;}
 .btn-gold:hover{opacity:.9;}
 .alert{padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
@@ -72,8 +72,11 @@ input.fi:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,120,10,.1)
 #qrCanvas{border-radius:10px;border:1px solid var(--border);}
 @media(max-width:480px){.form-row{grid-template-columns:1fr;}.upi-grid{grid-template-columns:repeat(3,1fr);}}
 </style>
+<link rel="stylesheet" href="/css/travel.css">
+<script defer src="/js/travel.js"></script>
 </head>
-<body>
+<body class="customer payment">
+<%- include('travel-nav') %>
 <div class="header">
   <div class="logo-icon"><img src="/images/favicon.png" alt="BT" onerror="this.style.display='none';this.parentNode.innerHTML='<i class=\'fas fa-car\' style=\'color:#fff\'></i>'"></div>
   <div class="logo-txt"><h1>My Bookings & Payments</h1><span>Brajwasi Tour & Travels</span></div>
@@ -95,7 +98,7 @@ input.fi:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,120,10,.1)
         <button class="btn-gold" id="sendOtpBtn" style="width:100%;justify-content:center;padding:12px"><i class="fas fa-paper-plane"></i> Send OTP to Email</button>
       </div>
       <div id="loginStep2" style="display:none">
-        <div style="background:var(--gold-bg);border:1px solid rgba(184,120,10,.2);border-radius:8px;padding:12px 14px;margin-bottom:12px;text-align:center;font-size:13px;color:var(--muted)">OTP sent to <strong id="otpEmailShow"></strong></div>
+        <div style="background:var(--gold-bg);border:1px solid rgba(0,110,92,.2);border-radius:8px;padding:12px 14px;margin-bottom:12px;text-align:center;font-size:13px;color:var(--muted)">OTP sent to <strong id="otpEmailShow"></strong></div>
         <input type="text" id="loginOtp" class="fi" placeholder="Enter 6-digit OTP" maxlength="6" style="text-align:center;font-size:22px;font-weight:800;letter-spacing:10px;margin-bottom:12px">
         <button class="btn-gold" id="verifyOtpBtn" style="width:100%;justify-content:center;padding:12px"><i class="fas fa-check"></i> Verify & Login</button>
         <button onclick="document.getElementById('loginStep1').style.display='block';document.getElementById('loginStep2').style.display='none'" style="width:100%;margin-top:8px;padding:10px;background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);cursor:pointer;font-size:13px;font-family:inherit">← Different email</button>
@@ -335,7 +338,7 @@ function loadPayment(bookingId, amount) {
       var canvas = document.getElementById('qrCanvas');
       var ctx = canvas.getContext('2d'); ctx.clearRect(0,0,176,176);
       var div = document.createElement('div');
-      new QRCode(div,{text:d.qrData,width:176,height:176,colorDark:'#1A1208',colorLight:'#FFFFFF',correctLevel:QRCode.CorrectLevel.M});
+      new QRCode(div,{text:d.qrData,width:176,height:176,colorDark:'#122322',colorLight:'#FFFFFF',correctLevel:QRCode.CorrectLevel.M});
       setTimeout(function(){var img=div.querySelector('img');if(img){var i=new Image();i.onload=function(){ctx.drawImage(i,0,0,176,176);};i.src=img.src;}},300);
     }
   }).catch(function(){});

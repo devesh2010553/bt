@@ -7,12 +7,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
-:root{--gold:#B8780A;--gold-l:#D4920E;--gold-d:#8A5A06;--gold-bg:#FFF8EC;--bg:#fff;--bg2:#F8F5F0;--border:#E8DDD0;--text:#1A1208;--muted:#7A6A55;--light:#A0917E;--green:#1A7A3A;--green-bg:#EAF7EE;--red:#C0392B;--red-bg:#FDEDEB;--blue:#1A5DAB;--blue-bg:#EEF4FF;}
+:root{--gold:#007966;--gold-l:#008370;--gold-d:#005D50;--gold-bg:#EFF9F6;--bg:#fff;--bg2:#F5F7F8;--border:#DFE6E7;--text:#122322;--muted:#566766;--light:#687978;--green:#1A7A3A;--green-bg:#EAF7EE;--red:#C0392B;--red-bg:#FDEDEB;--blue:#1A5DAB;--blue-bg:#EEF4FF;}
 *{box-sizing:border-box;margin:0;padding:0;}body{font-family:'DM Sans',sans-serif;background:var(--bg2);color:var(--text);}
 .sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
 .sidebar-brand{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
 .brand-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--gold-l),var(--gold-d));border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;}
-.brand-name h1{font-family:'Playfair Display',serif;font-size:13px;}.brand-name span{font-size:9px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;}
+.brand-name h1{font-family:'DM Sans',sans-serif;font-size:13px;}.brand-name span{font-size:9px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;}
 .nav-body{padding:8px;flex:1;overflow-y:auto;}
 .nav-item{display:flex;align-items:center;gap:9px;padding:9px 14px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;border-radius:8px;margin:1px 0;transition:all .2s;}
 .nav-item:hover{color:var(--gold-d);background:var(--gold-bg);}
@@ -52,8 +52,10 @@
 .collapsible.open{display:block;}
 @media(max-width:768px){.sidebar{display:none}.main{margin-left:0}.stats-row{grid-template-columns:repeat(2,1fr)}}
 </style>
+<link rel="stylesheet" href="/css/travel.css">
+<script defer src="/js/travel.js"></script>
 </head>
-<body>
+<body class="office">
 <aside class="sidebar">
   <div class="sidebar-brand">
     <div class="brand-icon"><i class="fas fa-car"></i></div>

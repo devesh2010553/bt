@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bookings – Brajwasi Admin</title>
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
-:root{--gold:#B8780A;--gold-light:#D4920E;--gold-dark:#8A5A06;--gold-bg:#FFF8EC;--gold-bg2:#FEF3DC;--bg:#FFFFFF;--bg-2:#F8F5F0;--bg-3:#F0EBE3;--border:#E8DDD0;--text:#1A1208;--text-muted:#7A6A55;--text-light:#A0917E;--green:#1A7A3A;--green-bg:#EAF7EE;--red:#C0392B;--red-bg:#FDEDEB;--blue:#1A5DAB;--blue-bg:#EEF4FF;--radius:10px;}
+:root{--gold:#007966;--gold-light:#008370;--gold-dark:#005D50;--gold-bg:#EFF9F6;--gold-bg2:#DEF3EC;--bg:#FFFFFF;--bg-2:#F5F7F8;--bg-3:#EDF1F2;--border:#DFE6E7;--text:#122322;--text-muted:#566766;--text-light:#687978;--green:#1A7A3A;--green-bg:#EAF7EE;--red:#C0392B;--red-bg:#FDEDEB;--blue:#1A5DAB;--blue-bg:#EEF4FF;--radius:10px;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'DM Sans',sans-serif;background:var(--bg-2);color:var(--text);}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:248px;background:var(--bg);border-right:1px solid var(--border);padding:0;display:flex;flex-direction:column;z-index:100;box-shadow:2px 0 10px rgba(184,120,10,.06);}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:248px;background:var(--bg);border-right:1px solid var(--border);padding:0;display:flex;flex-direction:column;z-index:100;box-shadow:2px 0 10px rgba(0,110,92,.06);}
 .sidebar-brand{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
 .brand-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--gold-light),var(--gold-dark));border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;overflow:hidden;}
 .brand-icon img{width:100%;height:100%;object-fit:cover;}
-.brand-name h1{font-family:'Playfair Display',serif;font-size:13px;color:var(--text);}
+.brand-name h1{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);}
 .brand-name span{font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;}
 .nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;color:var(--text-muted);text-decoration:none;font-size:13px;font-weight:500;transition:all .2s;border-radius:8px;margin:1px 8px;width:calc(100% - 16px);}
 .nav-item:hover{color:var(--gold-dark);background:var(--gold-bg);}
@@ -25,10 +25,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg-2);color:var(--text);}
 .sidebar-body{padding:10px;flex:1;overflow-y:auto;}
 .sidebar-footer{padding:12px;border-top:1px solid var(--border);}
 .main{margin-left:248px;min-height:100vh;}
-.topbar{background:var(--bg);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 6px rgba(184,120,10,.05);}
+.topbar{background:var(--bg);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 6px rgba(0,110,92,.05);}
 .topbar h2{font-size:18px;font-weight:700;}
 .content{padding:24px;}
-.section-card{background:var(--bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(184,120,10,.08);}
+.section-card{background:var(--bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,110,92,.08);}
 .section-head{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
 .section-head h3{font-size:15px;font-weight:700;}
 .filter-bar{padding:14px 22px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg-2);}
@@ -41,7 +41,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle
 tr:last-child td{border-bottom:none;}
 tr:hover td{background:var(--bg-2);}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
-.badge-pending{background:var(--gold-bg2);color:var(--gold-dark);border:1px solid rgba(184,120,10,.3);}
+.badge-pending{background:var(--gold-bg2);color:var(--gold-dark);border:1px solid rgba(0,110,92,.3);}
 .badge-confirmed{background:var(--green-bg);color:var(--green);border:1px solid rgba(26,122,58,.25);}
 .badge-cancelled{background:var(--red-bg);color:var(--red);border:1px solid rgba(192,57,43,.2);}
 .badge-completed{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(26,93,171,.25);}
@@ -57,8 +57,10 @@ select.status-select{background:var(--bg-2);border:1px solid var(--border);color
 .empty-state i{font-size:38px;color:var(--border);margin-bottom:12px;display:block;}
 @media(max-width:900px){.sidebar{display:none;}.main{margin-left:0;}}
 </style>
+<link rel="stylesheet" href="/css/travel.css">
+<script defer src="/js/travel.js"></script>
 </head>
-<body>
+<body class="office">
 <aside class="sidebar">
   <div class="sidebar-brand">
     <div class="brand-icon"><img src="/images/favicon.png" alt="BT" onerror="this.style.display='none';this.parentNode.innerHTML='<i class=\'fas fa-car\'></i>'"></div>
@@ -168,7 +170,7 @@ select.status-select{background:var(--bg-2);border:1px solid var(--border);color
                 <div style="font-size:11px;color:#1A7A3A;font-weight:700;margin-top:2px"><i class="fas fa-check-circle"></i> Full Payment Received</div>
                 <% } %>
                 <% if(b.status==='completed'){ %>
-                <div style="font-size:11px;color:#7A6A55;margin-top:4px">
+                <div style="font-size:11px;color:#566766;margin-top:4px">
                   <% const bFare = b.finalFare||b.totalPrice||0; const bToll = b.tollAmount||0; const bComm = b.assignedPartner ? Math.round((bFare+bToll)*0.10) : 0; %>
                   Fare: ₹<%= bFare.toLocaleString('en-IN') %><% if(bToll){ %> + Toll: ₹<%= bToll.toLocaleString('en-IN') %><% } %>
                   <% if(bComm){ %><br><span style="color:#C0392B">Commission: ₹<%= bComm.toLocaleString('en-IN') %></span><% } %>
